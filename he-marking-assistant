@@ -1,0 +1,113 @@
+# HE Marking Assistant – Commit Message Template
+
+# Summary (Required)
+# ------------------
+# Write a short, imperative summary of the change, e.g.:
+#   Add Streamlit app and rubric feedback generator
+
+# Description (Optional)
+# ----------------------
+# Provide more details if needed:
+# - Added features
+# - Fixed issues
+# - Updated rubric or layout
+# - Improved report generation
+
+# Example:
+# Added feedback export to Word (.docx)
+# Updated README and deployment instructions
+
+# HE Marking Assistant (Streamlit App)
+
+A Streamlit app for Higher Education assessors to record formative feedback and generate Word (.docx) reports.
+
+## Installation
+```bash
+git clone https://github.com/wwwoods7044-dotcom/he-marking-assistant.git
+cd he-marking-assistant
+pip install -r requirements.txt
+streamlit run streamlit_he_marking_app.py
+```
+
+## Deploy on Streamlit Cloud
+- Go to [https://share.streamlit.io](https://share.streamlit.io)
+- Choose repo: wwwoods7044-dotcom/he-marking-assistant
+- Set main file: `streamlit_he_marking_app.py`
+- Deploy 🎉
+
+Your app will be live at:
+https://wwwoods7044-dotcom-he-marking-assistant.streamlit.app
+
+streamlit
+python-docx
+
+# streamlit_he_marking_app.py
+import streamlit as st
+from docx import Document
+
+st.title("HE Marking Assistant")
+st.write("Enter marking feedback for HE business coursework.")
+
+student_name = st.text_input("Student Name")
+unit_name = st.text_input("Unit Name")
+assessor_name = st.text_input("Assessor Name")
+
+st.subheader("Learning Outcomes and Feedback")
+criteria = [
+    "1.1 Explain the potential benefits and risks of using generative AI...",
+    "1.2 Analyse the ethical considerations associated with the use of generative AI...",
+    "2.1 Evaluate two different generative AI tools...",
+    "2.2 Explain when and how it would be appropriate...",
+    "3.1 Develop personal strategies for ensuring safe and responsible use...",
+    "3.2 Evaluate strategies developed in 3.1..."
+]
+
+feedback = {}
+for c in criteria:
+    feedback[c] = st.text_area(f"Feedback for {c}", "")
+
+summary = st.text_area("Summary and Recommendations", "")
+
+if st.button("Generate Word feedback (.docx)"):
+    doc = Document()
+    doc.add_heading(f"Formative Assessment Feedback - {unit_name}", level=1)
+    doc.add_paragraph(f"Student: {student_name}")
+    doc.add_paragraph(f"Assessor: {assessor_name}")
+    doc.add_paragraph("")
+    for c, f in feedback.items():
+        doc.add_heading(c, level=2)
+        doc.add_paragraph(f)
+    doc.add_heading("Summary and Recommendations", level=2)
+    doc.add_paragraph(summary)
+    file_path = f"/mnt/data/{student_name.replace(' ', '_')}_Feedback.docx"
+    doc.save(file_path)
+    with open(file_path, "rb") as file:
+        st.download_button("Download Feedback Document", file, file_name=os.path.basename(file_path))
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Streamlit
+.streamlit/secrets.toml
+
+# System
+.DS_Store
+Thumbs.db
+
+# VSCode / PyCharm
+.vscode/
+.idea/
+
+# Output files
+*.docx
+*.pdf
+*.zip
